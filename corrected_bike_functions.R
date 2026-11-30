@@ -1,22 +1,21 @@
-# WEEK 11 FUNCTION
+# WEEK 11 FIRST FUNCTION
 
 #' Estimate hourly request rates from bike-share trip data
 #'
-#' @param data A cleaned data frame with columns
-#'   `start_station` and `end_station` (character) and `start_time` and
-#'   `end_time` (POSIXct, "UTC"). A start station of "R" adds a bike to the
+#' @param data cleaned data frame with columns
+#'   `start_station` and `end_station` and `start_time` and
+#'   `end_time`. a start station of "R" adds a bike to the
 #'   end station; an end station of "R" removes a bike from the start
-#'   station. Rows before the window are used only to set the starting
+#'   station. rows before the window are used only to set the starting
 #'   inventory.
-#' @param window_start,window_end Dates such as "2022-02-16" giving the
+#' @param window_start,window_end dates giving the
 #'   observation window [window_start, window_end), a whole number of days.
-#' @return A tibble with one row per observed origin-destination pair and
+#' @return tibble with one row per observed origin-destination pair and
 #'   hour 0-23: `origin`, `destination`, `hour`, `observed_rate`
 #'   (departures per day in that hour), `availability` (fraction of that
 #'   hour's observation time with at least one bike at the origin), and
 #'   `rate` = observed_rate / availability (NA when availability is 0).
 #' @examples
-#' # after cleaning the data as in Step 0:
 #' estimate_arrival_rates(bikes, "2022-02-16", "2022-02-22")
 estimate_arrival_rates <- function(data, window_start, window_end) {
   
@@ -28,9 +27,9 @@ estimate_arrival_rates <- function(data, window_start, window_end) {
   if (!is.character(data$start_station) || !is.character(data$end_station) ||
       !inherits(data$start_time, "POSIXct") ||
       !inherits(data$end_time, "POSIXct")) {
-    stop("stations must be character and times POSIXct. clean data first")
+    stop("stations must be character and times POSIXct")
   }
-  trips <- data |> mutate(row = row_number())    # keep original row order
+  trips <- data %>% mutate(row = row_number())
   if (anyNA(trips[needed])) {
     stop("stations and times must not be missing")
   }
@@ -102,13 +101,13 @@ estimate_arrival_rates <- function(data, window_start, window_end) {
     summarise(availability = sum(seconds_with_bike) / (n_days * 3600),
               .groups = "drop")
   
-  # 6. OBSERVED DEPARTURES PER DAY (all 24 hours) 
+  # 6. OBSERVED DEPARTURES PER DAY
   observed <- customers %>%
     filter(start_time >= window_start, start_time < window_end) %>%
     mutate(hour = hour(start_time)) %>%
     count(origin = start_station, destination = end_station, hour) %>%
     complete(nesting(origin, destination), hour = 0:23,
-             fill = list(n = 0)) %>%A
+             fill = list(n = 0)) %>% A
     mutate(observed_rate = n / n_days)
   
   # 7. ADJUST FOR AVAILABILITY
@@ -118,4 +117,74 @@ estimate_arrival_rates <- function(data, window_start, window_end) {
                          observed_rate / availability, NA)) %>%
     select(origin, destination, hour, observed_rate, availability, rate) %>%
     arrange(origin, destination, hour)
+}
+
+#WEEK 11 SECOND FUNCTION
+
+#' Simulate bike-share requests from hourly rates using thinning
+#'
+#' @param rates data frame with columns `origin`, `destination`, `hour`
+#'   (0-23), and `rate` (requests per hour). NA rates and missing hours count as 0
+#' @param start_time,end_time date-times giving window [start_time, end_time)
+#' @return tibble with columns `origin`, `destination`, and
+#'   `arrival_time`, sorted by time (zero rows if no arrivals)
+#' @examples
+#' toy <- tibble(origin = "A", destination = "B", hour = 0:23, rate = 2)
+#' simulate_arrivals(toy, "2022-03-01", "2022-03-02")
+simulate_arrivals <- function(rates, start_time, end_time) {
+  
+  # 0. CHECK INPUTS
+  needed <- c("origin", "destination", "hour", "rate")
+  if (!all(needed %in% names(rates))) {
+    stop("`rates` must have columns: ", paste(needed, collapse = ", "))
+  }
+  if (any(rates$rate < 0, na.rm = TRUE)) stop("rates cannot be negative")
+  if (!all(rates$hour %in% 0:23)) stop("`hour` must be between 0 and 23")
+  
+  start_time <- as.POSIXct(start_time, tz = "UTC")
+  end_time <- as.POSIXct(end_time, tz = "UTC")
+  total_hours <- as.numeric(difftime(end_time, start_time, units = "hours"))
+  if (is.na(total_hours) || total_hours < 0) {
+    stop("end_time must be at or after start_time.")
+  }
+  
+  # PREPARE EMPTY TABLE
+  arrivals <- tibble(origin = character(), destination = character(),
+                     arrival_time = as.POSIXct(character(), tz = "UTC"))
+  
+  pairs <- distinct(rates, origin, destination)
+  for (k in seq_len(nrow(pairs))) {
+    pair <- rates %>%
+      filter(origin == pairs$origin[k], destination == pairs$destination[k])
+    
+    # the pair's 24 hourly rates (position 1 = hour 0, ..., 24 = hour 23)
+    hourly <- rep(0, 24)
+    hourly[pair$hour + 1] <- pair$rate
+    hourly[is.na(hourly)] <- 0
+    M <- max(hourly)
+    if (M == 0) next # means there were no arrivals for this pair
+    
+    # candidates from a constant-rate process with rate M: add exponential
+    # waiting times (in hours) until we pass the end of the window
+    candidates <- c()
+    t <- 0
+    repeat {
+      t <- t + rexp(1, rate = M)
+      if (t >= total_hours) break
+      candidates <- c(candidates, t)
+    }
+    if (length(candidates) == 0) next
+    times <- start_time + candidates * 3600   # hours -> seconds
+    
+    # thinning: keep a candidate in hour h with probability hourly[h] / M
+    accept_prob <- hourly[hour(times) + 1] / M
+    keep <- runif(length(times)) < accept_prob
+    
+    new_arrivals <- tibble(origin = as.character(pairs$origin[k]),
+                           destination = as.character(pairs$destination[k]),
+                           arrival_time = times[keep])
+    arrivals <- bind_rows(arrivals, new_arrivals)
+  }
+  
+  arrange(arrivals, arrival_time)
 }
