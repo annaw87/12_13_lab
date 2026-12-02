@@ -212,3 +212,26 @@ simulate_days <- function(rates, n_days, day0 = "2022-03-01") {
     simulate_arrivals(rates, start, start + 86400)
   })
 }
+
+#PLACEMENT FUNCTIONS
+
+#' Even placement: same number of bikes at each station
+#' 
+#' @param stations character vector of station labels
+#' @param fleet_size total number of bikes
+#' @return integer vector that sums to fleet_size
+make_placement_even <- function(stations, fleet_size) {
+  #ensure stations are characters and unique, then sort alphabetically
+  stations <- sort(unique(as.character(stations)))
+  #count number of stations
+  n <- length(stations)
+  #divide fleet size by number of stations so each station gets 
+  #same whole number of bikes
+  bikes <- rep(fleet_size %/% n, n)
+  #determine the number of leftover bikes
+  extra <- fleet_size %% n
+  #give each leftover bike to one station
+  bikes[seq_len(extra)] <- bikes[seq_len(extra)] + 1
+  #make number of bikes whole numbers, attach station names
+  setNames(as.integer(bikes), stations)
+}
