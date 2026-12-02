@@ -347,3 +347,53 @@ compare_placements <- function(placements, days) {
   #stack the table rows into one table
   bind_rows(results)
 }
+
+
+#' Summarize a comparison of two placements
+#'
+#' @param comparison output of compare_placements(), table with columns day, 
+#' placement, served, unserved, total
+#' @param conf_level confidence level
+#' @return list(per_placement = mean/sd/CI of served per day,
+#'              paired = mean paired difference (second - first), CI, t-test p)
+summarize_comparison <- function(comparison, conf_level) {
+  per_placement <- comparison %>%
+    #split the table into one group per placement
+    group_by(placement) %>%
+    #determine number of simulated days for each group
+    summarise(days = n(),
+              #determine average number of requests served per day
+              mean_served = mean(served),
+              sd_served = sd(served),
+              #determine average number of unserved requests per day
+              mean_unserved = mean(unserved),
+              #determine average total requests per day
+              mean_total = mean(total),
+              #determine percentage of requests served per day
+              percent_served = 100 * sum(served) / sum(total),
+              #calculate confidence interval for the average served per day
+              ci_low = t.test(served, conf.level = conf_level)$conf.int[1],
+              ci_high = t.test(served, conf.level = conf_level)$conf.int[2],
+              .groups = "drop")
+  
+  #create a table for each placement
+  even_results <- comparison %>% filter(placement == "even") %>% arrange(day)
+  demand_results <- comparison %>% filter(placement == "demand") %>% arrange(day)
+  #run a paired t-test
+  #can run a paired test because both placements have same number of requests per day
+  test <- t.test(demand_results$served, even_results$served, 
+                 paired = TRUE, conf.level = conf_level)
+  #create a table of the results
+  paired_difference <- tibble(comparison = "demand" - "even",
+                              #average number of extra requests that demand placement serves
+                              mean_diff = mean(demand_results$served-even_results$served),
+                              #calculate confidence interval for the average difference
+                              ci_low = test$conf.int[1],
+                              ci_high = test$conf.int[2],
+                              p_value = test$p.value,
+                              #determine share of days where demand placement serves more than even
+                              proportion_days_demand_better = 
+                                mean(demand_results$served > even_results$served))
+  #combine tables
+  list(per_placement = per_placement, paired = paired_difference)
+}
