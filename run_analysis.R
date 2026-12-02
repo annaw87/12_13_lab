@@ -47,9 +47,16 @@ stations <- sort(unique(c(rates$origin, rates$destination)))
 #if there is no hour observed at all, the rate is given zero
 
 rates_filled <- rates %>%
+  #group data by unique combinations of origin and destination stations
   group_by(origin, destination) %>%
+  #create pair average column
+  #if all rates missing, assign zero; otherwise, calculate the average of the rates
   mutate(pair_average = if (all(is.na(rate))) 0 else mean(rate, na.rm = TRUE),
+         #if the individual rate is missing, replace with pair_average; 
+         #otherwise, keep the original rate
          rate_filled = ifelse(is.na(rate), pair_average, rate)) %>%
   ungroup() %>%
+  #remove pair_average column
   select(-pair_average)
+#check that there are no NA values in rate_filled
 stopifnot(!anyNA(rates_filled$rate_filled))
