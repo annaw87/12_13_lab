@@ -1,1 +1,46 @@
+#PACKAGES
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(lubridate)
+library(tidyverse)
+library(testthat)
+library(ggplot2)
 
+source("~/Documents/STAT 1560/Lab/12_13_lab/corrected_bike_functions.R")
+
+#CLEANING THE BIKE DATA
+#read in the bike data
+bikes_raw <- read.csv("~/Documents/STAT 1560/Data/sample_bike.csv")
+
+# clean data
+bikes <- bikes_raw %>%
+  select(-X) %>% # drop saved row index
+  mutate(start_station = as.character(start_station),
+         end_station   = as.character(end_station),
+         start_time    = ymd_hms(start_time, tz = "UTC"),
+         end_time      = ymd_hms(end_time, tz = "UTC"))
+
+#check inputs
+stopifnot(
+  # check every value was read
+  !anyNA(bikes), 
+  # check no trip ends early
+  all(bikes$end_time >= bikes$start_time),
+  !any(bikes$start_station == "R" & bikes$end_station == "R")
+)
+str(bikes)
+
+#ESTIMATING RATES
+rates <- estimate_arrival_rates(bikes, "2022-02-16", "2022-02-22")
+head(rates)
+stopifnot(all(rates$availability >= 0 & rates$availability <= 1))
+
+#create list of stations
+stations <- sort(unique(c(rates$origin, rates$destination)))
+
+#ADDRESSING NA RATES
+#if NA rate, then the bike availability was zero. 
+#this does not mean that there is no demand.
+#in order to estimate demand for station pair and time, i assign a rate of 0 
+#to these stations
