@@ -96,3 +96,4 @@ placement_table <- tibble(station = stations,
                           #column with number of bikes assigned to each station
                           demand = placements$demand[stations]) %>%
   arrange(desc(demand))
+
