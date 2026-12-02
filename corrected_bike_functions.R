@@ -194,7 +194,7 @@ simulate_arrivals <- function(rates, start_time, end_time) {
 #' Day d covers [day0 + d - 1, day0 + d). returned list is reused for every
 #' placement so placements are compared on identical demand
 #'
-#' @param rates tibble with origin, destination, hour, rate (NAs treated as 0 
+#' @param rates data frame with origin, destination, hour, rate (NAs treated as 0 
 #' by simulate_arrivals)
 #' @param n_days number of days
 #' @param day0 first day
@@ -232,6 +232,46 @@ make_placement_even <- function(stations, fleet_size) {
   extra <- fleet_size %% n
   #give each leftover bike to one station
   bikes[seq_len(extra)] <- bikes[seq_len(extra)] + 1
+  #make number of bikes whole numbers, attach station names
+  setNames(as.integer(bikes), stations)
+}
+
+#' Placement based on demand: bikes proportional to number of departures per day 
+#' at each station
+#' @param rates data frame with columns origin, destination, hour and rate_filled
+#' @param stations station labels
+#' @param fleet_size total number of bikes
+#' @return integer vector that sums to fleet_size
+make_placement_demand <- function(rates, stations, fleet_size) {
+  #ensure stations are characters and unique, then sort alphabetically
+  stations <- sort(unique(as.character(stations)))
+  #find expected departures for each station per day
+  departures <- rates %>%
+    #create column r that makes NAs zero and copies over rate_filled info
+    mutate(r = ifelse(is.na(rate_filled), 0, rate_filled)) %>%
+    #group by the origin station and add the rates
+    group_by(origin) %>%
+    summarise(total = sum(r), .groups = "drop")
+  #determine demand weight for each station
+  #match the station to the origin
+  weight <- departures$total[match(stations, departures$origin)]
+  weight[is.na(weight)] <- 0
+  #stop if the sum of weight is equal to zero
+  if (sum(weight) <= 0) stop("no demand")
+  #determine number of bikes by multiplying share of total demand by fleet size
+  exact <- weight/sum(weight) * fleet_size
+  #round the number of bikes to a whole number
+  bikes <- floor(exact)
+  #determine number of bikes that are unplaced
+  left <- fleet_size - sum(bikes)
+  #if there are unplaced bikes...
+  if (left > 0) {
+    #rank the stations by the fraction of bikes that were lost due to rounding
+    #then keep the first 'left' stations
+    add <- order(exact-bikes, decreasing = TRUE)[seq_len(left)]
+    #add one bike to each station that is chosen
+    bikes[add] <- bikes[add]+1
+  }
   #make number of bikes whole numbers, attach station names
   setNames(as.integer(bikes), stations)
 }
