@@ -275,3 +275,42 @@ make_placement_demand <- function(rates, stations, fleet_size) {
   #make number of bikes whole numbers, attach station names
   setNames(as.integer(bikes), stations)
 }
+
+#EVALUATE 
+
+#' Run one day of requests through a placement
+#'
+#' Request is served if its origin has at least one bike
+#' Request at empty origin is unserved and nothing moves
+#'
+#' @param placement integer vector, bikes at each station at beginning of day
+#' @param requests data frame with columns origin, destination, arrival_time
+#' @return list(served, unserved, total, final_inventory)
+
+#placement is the number of bikes at each station at the beginning of day
+#requests is requests that day
+evaluate_placement <- function(placement, requests) {
+  #make a copy of the bikes at the start
+  inventory <- placement
+  #start count for requests that receive a bike
+  served <- 0
+  #loop over the requests
+  for (i in seq_len(nrow(requests))) {
+    #if a bike is available at the origin
+    if (inventory[requests$origin[i]] > 0) {
+      #the bike leaves the origin
+      inventory[requests$origin[i]] <- inventory[requests$origin[i]] - 1
+      #the bike arrives at the destination
+      inventory[requests$destination[i]] <- inventory[requests$destination[i]] + 1
+      #count the request as being served
+      served <- served + 1
+    }
+  }
+  list(served = served,
+       #unserved is number of requests minus those that are served
+       unserved = nrow(requests) - served,
+       #total requests
+       total = nrow(requests),
+       #how many bikes are at each station at the end of the day
+       final_inventory = inventory)
+}
