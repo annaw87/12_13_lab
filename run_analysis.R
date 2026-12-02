@@ -42,8 +42,9 @@ stations <- sort(unique(c(rates$origin, rates$destination)))
 #ADDRESSING NA RATES
 #if NA rate, then the bike availability was zero. 
 #this does not mean that there is no demand.
-#in order to estimate demand for station pair and time, i assign a rate of 0 
-#to these stations.
+#to estimate demand for station pair and time, i assign NA values the mean of 
+#the pair's hourly rates
+#if there is no hour observed at all, the rate is given zero
 
 rates_filled <- rates %>%
   group_by(origin, destination) %>%
