@@ -9,9 +9,26 @@ library(ggplot2)
 
 source("~/Documents/STAT 1560/Lab/12_13_lab/corrected_bike_functions.R")
 
+
+# SETTINGS
+settings <- list(
+  data_path = "~/Documents/STAT 1560/Data/sample_bike.csv",
+  #window [start, end)
+  window_start = "2022-02-16",             
+  window_end = "2022-02-22",
+  #total bikes
+  fleet_size = 200,
+  #number of simulated days
+  n_days = 200,
+  seed = 1560,
+  conf_level = 0.95
+)
+
+set.seed(settings$seed)
+
 #CLEANING THE BIKE DATA
 #read in the bike data
-bikes_raw <- read.csv("~/Documents/STAT 1560/Data/sample_bike.csv")
+bikes_raw <- read.csv(settings$data_path)
 
 # clean data
 bikes <- bikes_raw %>%
@@ -32,7 +49,7 @@ stopifnot(
 str(bikes)
 
 #ESTIMATING RATES
-rates <- estimate_arrival_rates(bikes, "2022-02-16", "2022-02-22")
+rates <- estimate_arrival_rates(bikes, settings$window_start, settings$window_end)
 head(rates)
 stopifnot(all(rates$availability >= 0 & rates$availability <= 1))
 
@@ -60,3 +77,22 @@ rates_filled <- rates %>%
   select(-pair_average)
 #check that there are no NA values in rate_filled
 stopifnot(!anyNA(rates_filled$rate_filled))
+
+
+#PLACEMENTS
+#store results from make_placement_even and make_placement_demand
+placements <- list(even   = make_placement_even(stations, settings$fleet_size),
+                   demand = make_placement_demand(rates_filled, stations, settings$fleet_size)
+)
+#stop if total number of bikes assigned under each placement does not 
+#equal the total fleet size
+stopifnot(all(sapply(placements, sum) == settings$fleet_size))
+
+#create table with station names and number of bikes assigned to each 
+#station under each placement
+placement_table <- tibble(station = stations,
+                          #column with number of bikes assigned to each station
+                          even = placements$even[stations],
+                          #column with number of bikes assigned to each station
+                          demand = placements$demand[stations]) %>%
+  arrange(desc(demand))
