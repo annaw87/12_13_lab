@@ -238,6 +238,7 @@ make_placement_even <- function(stations, fleet_size) {
 
 #' Placement based on demand: bikes proportional to number of departures per day 
 #' at each station
+#' 
 #' @param rates data frame with columns origin, destination, hour and rate_filled
 #' @param stations station labels
 #' @param fleet_size total number of bikes
@@ -276,7 +277,7 @@ make_placement_demand <- function(rates, stations, fleet_size) {
   setNames(as.integer(bikes), stations)
 }
 
-#EVALUATE 
+#EVALUATIONS
 
 #' Run one day of requests through a placement
 #'
@@ -313,4 +314,36 @@ evaluate_placement <- function(placement, requests) {
        total = nrow(requests),
        #how many bikes are at each station at the end of the day
        final_inventory = inventory)
+}
+
+#' Evaluate multiple placements on the same simulated days
+#' 
+#' @param placements list of placements
+#' @param days list of request tibbles from simulate_days()
+#' @return tibble with columns day, placement, served, unserved, total
+compare_placements <- function(placements, days) {
+  #create empty list with one slot for each combination of placement type and day
+  results <- vector("list", length(placements) * length(days))
+  #each slot begins at zero
+  slot <- 0
+  #loop over each day
+  for (day in seq_along(days)) {
+    #loop over the placements
+    for (name in names(placements)) {
+      #run one placement on one day
+      #use evaluate_placement function to return served, unserved, total, and
+      #final_inventory for each placement on one day
+      outcome <- evaluate_placement(placements[[name]], days[[day]])
+      #move to next empty slot
+      slot <- slot + 1
+      #create a table for this day and placement combination
+      results[[slot]] <- tibble(day = day, 
+                                placement = name, 
+                                served = outcome$served,
+                                unserved = outcome$unserved, 
+                                total = outcome$total)
+    }
+  }
+  #stack the table rows into one table
+  bind_rows(results)
 }
