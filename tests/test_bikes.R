@@ -71,18 +71,42 @@ stopifnot(abs(mean(counts) - 48) < 3 * sd(counts)/sqrt(300))
 
 #PLACEMENT EVALUATION TEST
 
-#Placement evaluation: Trace a few requests by hand, including an empty origin 
-#and a same-station trip. Check that inventories stay nonnegative, bikes are conserved, 
-#and served plus unserved equals total requests.
+#hand tracing example
+#at start, A has 1, B has 0
+#A --> B (served)
+#A --> B (unserved bc A empty)
+#B --> B (served bc same station)
+#B --> A (served)
+#B --> A (unserved bc B empty)
+#at end, 3 served, 2 unserved, A has 1, B has 0
+
+#create the requests from the hand trace
+req <- tibble(origin = c("A","A","B","B","B"),
+              destination = c("B","B","B","A","A"),
+              #arrival time begins at midnight on March 1 and adds 60 * 1:5 seconds
+              #so that the requests are one minute apart
+              arrival_time = as.POSIXct("2022-03-01", tz = "UTC") + 60 * 1:5)
+#run function with A = 1 and B = 0 at start
+ev <- evaluate_placement(c(A = 1, B = 0), req)
+#check that the function agrees with the hand trace
+stopifnot(ev$served == 3, ev$unserved == 2, all(ev$final_inventory == c(A = 1, B = 0)))
 
 
-
-
-
-
-
-
-
-
-
-
+#check that inventories stay nonnegative, bikes are conserved, and served plus unserved equals total requests
+#simulate a day of requests in both directions
+#rate_table(2) is a demand of 2 from A --> B
+#the second table is a demand of 2 from B --> A
+day <- simulate_arrivals(bind_rows(rate_table(2),
+                                   rate_table(2) %>%
+                                     rename(origin = destination, destination = origin)),
+                         "2022-03-01", "2022-03-02")
+#run the placement of 5 bikes at A and 5 bikes at B during this simulated day
+e <- evaluate_placement(c(A = 5, B = 5), day)
+#
+stopifnot(
+  #check that served plus unserved equals total requests
+  e$served + e$unserved == nrow(day), 
+  #check that there are 10 bikes at the end (bikes conserved)
+  sum(e$final_inventory) == 10, 
+  #check that no station has negative number of bikes
+  all(e$final_inventory >= 0))
