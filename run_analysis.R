@@ -9,7 +9,6 @@ library(ggplot2)
 
 source("~/Documents/STAT 1560/Lab/12_13_lab/corrected_bike_functions.R")
 
-
 # SETTINGS
 settings <- list(
   data_path = "~/Documents/STAT 1560/Data/sample_bike.csv",
@@ -110,7 +109,26 @@ days <- simulate_days(sim_rates, settings$n_days)  #returns list with table of
 comparison <- compare_placements(placements, days) #returns a table with a row 
                                                    #for each day and placement, 
                                                    #with served, unserved, total
+#SUMMARIZE FINDINGS
+#run summary function on comparison table
+summary_findings <- summarize_comparison(comparison, settings$conf_level)
+print(summary_findings)
+#save the per-placement table as csv file in results folder
+write.csv(summary_findings$per_placement, 
+          "~/Documents/STAT 1560/Lab/12_13_lab/results/summary_per_placement.csv", 
+          row.names = FALSE)
+#save the paired table as csv file in results folder
+write.csv(summary_findings$paired, 
+          "~/Documents/STAT 1560/Lab/12_13_lab/results/paired_difference.csv", 
+          row.names = FALSE)
 
+#assign placement names on x-axis and mean served per day on y axis 
+p <- ggplot(summary_findings$per_placement, aes(placement, mean_served)) + 
+  #create one bar for each placement
+  geom_col() + 
+  #create error bars for each placement showing the confidence intervals
+  geom_errorbar(aes(ymin = ci_low, ymax = ci_high)) + 
+  labs(x = "Placement", y = "Mean requests served per day")
 
-
-
+#save graph to results folder
+ggsave("~/Documents/STAT 1560/Lab/12_13_lab/results/served_per_placement.png", p)
