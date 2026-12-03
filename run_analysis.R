@@ -109,6 +109,7 @@ days <- simulate_days(sim_rates, settings$n_days)  #returns list with table of
 comparison <- compare_placements(placements, days) #returns a table with a row 
                                                    #for each day and placement, 
                                                    #with served, unserved, total
+
 #SUMMARIZE FINDINGS
 #run summary function on comparison table
 summary_findings <- summarize_comparison(comparison, settings$conf_level)
