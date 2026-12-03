@@ -94,6 +94,21 @@ placement_table <- tibble(station = stations,
 sim_rates <- rates_filled %>%
   #rename rate_filled to rate
   select(origin, destination, hour, rate = rate_filled)
+
+#small example: run one simulated day through functions
+#simulate one day of requests, taking in hourly rates and one day
+one_day <- simulate_days(sim_rates, 1)             #returns list with table of 
+                                                   #requests per day, with origin, 
+                                                   #destination, arrival_time
+#run each placement through the one day
+one_day_comparison <- compare_placements(placements, one_day) #returns a table 
+                                                              #with a row for each 
+                                                              #placement, with served, 
+                                                              #unserved, total
+#display
+one_day_comparison
+
+#large example: run multiple simulated days
 #simulate the requests, taking in hourly rates and number of days
 days <- simulate_days(sim_rates, settings$n_days)  #returns list with table of 
                                                    #requests per day, with origin, 
