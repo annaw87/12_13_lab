@@ -97,3 +97,20 @@ placement_table <- tibble(station = stations,
                           demand = placements$demand[stations]) %>%
   arrange(desc(demand))
 
+#SIMULATE DAYS
+#make a copy of rates_filled that will be used for simulation
+sim_rates <- rates_filled %>%
+  #rename rate_filled to rate
+  select(origin, destination, hour, rate = rate_filled)
+#simulate the requests, taking in hourly rates and number of days
+days <- simulate_days(sim_rates, settings$n_days)  #returns list with table of 
+                                                   #requests per day, with origin, 
+                                                   #destination, arrival_time
+#run each placement through each simulated day
+comparison <- compare_placements(placements, days) #returns a table with a row 
+                                                   #for each day and placement, 
+                                                   #with served, unserved, total
+
+
+
+
