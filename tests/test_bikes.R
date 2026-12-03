@@ -34,3 +34,55 @@ stopifnot(
   isTRUE(all.equal(r$availability, 0.25)),
   #ensure that the rate calculated equals the hand calculated value of 4
   isTRUE(all.equal(r$rate, 4)))
+
+#ARRIVAL SIMULATION TEST
+#build a rates table for the station pair from A to B, has one row for each hour
+rate_table <- function(rate) tibble(origin = "A", destination = "B", hour = 0:23, rate = rate)
+
+#check that zero rates give no requests
+#simulate one day, with a rate of 0 in every hour
+#ensure that the number of rows of requests is zero
+stopifnot(nrow(simulate_arrivals(rate_table(0), "2022-03-01","2022-03-02")) == 0)
+
+#check that simulated times, stations, and acceptance probabilities are valid
+#check that requests are only in the one hour with a positive rate, with valid stations
+#build 24 rates: five 0s, then 50, then eighteen 0s (only hour 5 has demand)
+#store the requests
+s <- simulate_arrivals(rate_table(c(rep(0,5), 50, rep(0,18))), "2022-03-01","2022-03-02")
+stopifnot(
+  #check that at least one request is made (in hour 5)
+  nrow(s) > 0, 
+  #check that every request's arrival time is in hour 5
+  all(hour(s$arrival_time) == 5), 
+  #check that every request goes from A to B
+  all(s$origin == "A"), 
+  all(s$destination == "B"))
+
+#check that average count matches expected count
+#mean daily count should be close to the expected (2 per hour * 24 hrs = 48)
+#simulate a full day 300 times with a rate of 2 per hour
+#nrow is the request count for one day
+counts <- replicate(300,nrow(simulate_arrivals(rate_table(2), "2022-03-01","2022-03-02")))
+#expected count is 2 per hour * 24 hrs = 48
+#abs(mean(counts) - 48) is how far the expected count is from 48
+#sd(counts)/sqrt(300) is the standard error
+#this test will pass if the gap is under 3 standard errors
+stopifnot(abs(mean(counts) - 48) < 3 * sd(counts)/sqrt(300))
+
+#PLACEMENT EVALUATION TEST
+
+#Placement evaluation: Trace a few requests by hand, including an empty origin 
+#and a same-station trip. Check that inventories stay nonnegative, bikes are conserved, 
+#and served plus unserved equals total requests.
+
+
+
+
+
+
+
+
+
+
+
+
