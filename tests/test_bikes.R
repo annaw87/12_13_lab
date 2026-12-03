@@ -110,3 +110,4 @@ stopifnot(
   sum(e$final_inventory) == 10, 
   #check that no station has negative number of bikes
   all(e$final_inventory >= 0))
+
