@@ -4,7 +4,7 @@ source("~/Documents/STAT 1560/Lab/12_13_lab/corrected_bike_functions.R")
 
 # SETTINGS
 settings <- list(
-  data_path = "~/Documents/STAT 1560/Data/sample_bike.csv",
+  data_path = "~/Documents/STAT 1560/Lab/12_13_lab/data/sample_bike.csv",
   #window [start, end)
   window_start = "2022-02-16",             
   window_end = "2022-02-22",
