@@ -43,7 +43,7 @@ Requests are modeled for each origin-destination pair, with the assumption that 
 The `data/` folder contains the raw csv data. This folder is in .gitignore.
 
 ## Required Packages
-The packages required to run the functions, tests, and analysis are dplyr, tidyr, tibble, lubridate, ggplot2.
+The packages required to run the functions, tests, and analysis are `dplyr`, `tidyr`, `tibble`, `lubridate`, `ggplot2`.
 
 ## Instructions for Running Tests and Analysis
 1. Run the tests/test_bikes.R file to ensure that the bike functions work properly. 
