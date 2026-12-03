@@ -194,29 +194,10 @@ simulate_arrivals <- function(rates, start_time, end_time) {
   arrange(arrivals, arrival_time)
 }
 
-#' Simulate independent days of requests
-#'
-#' Day d covers [day0 + d - 1, day0 + d). returned list is reused for every
-#' placement so placements are compared on identical demand
-#'
-#' @param rates data frame with origin, destination, hour, rate (NAs treated as 0 
-#' by simulate_arrivals)
-#' @param n_days number of days
-#' @param day0 first day
-#' @return list of length n_days of request tibbles
-simulate_days <- function(rates, n_days, day0 = "2022-03-01") {
-  #check the inputs
-  if (n_days < 1 || n_days != round(n_days)) stop("n_days must be positive integer")
-  #convert date into date-time at midnight
-  day0 <- as.POSIXct(day0, tz = "UTC")
-  #loop over the number of days
-  lapply(seq_len(n_days), function(d) {
-    #determine when day d starts
-    start <- day0 + (d - 1) * 86400
-    #simulate requests between the start of one day and the start of the next day
-    simulate_arrivals(rates, start, start + 86400)
-  })
-}
+#create independent days of requests
+days <- replicate(settings$n_days, 
+                  simulate_arrivals(sim_rates, "2022-03-01","2022-03-02"),
+                  simplify = FALSE)
 
 #PLACEMENT FUNCTIONS
 
@@ -324,7 +305,7 @@ evaluate_placement <- function(placement, requests) {
 #' Evaluate multiple placements on the same simulated days
 #' 
 #' @param placements list of placements
-#' @param days list of request tibbles from simulate_days()
+#' @param days list of independent days of requests
 #' @return tibble with columns day, placement, served, unserved, total
 compare_placements <- function(placements, days) {
   #create empty list with one slot for each combination of placement type and day
