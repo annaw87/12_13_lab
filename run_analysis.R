@@ -1,10 +1,3 @@
-#PACKAGES
-library(dplyr)
-library(tidyr)
-library(tibble)
-library(lubridate)
-library(tidyverse)
-library(testthat)
 library(ggplot2)
 
 source("~/Documents/STAT 1560/Lab/12_13_lab/corrected_bike_functions.R")
