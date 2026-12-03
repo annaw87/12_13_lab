@@ -1,3 +1,8 @@
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(lubridate)
+
 #ESTIMATE ARRIVALS
 
 #' Estimate hourly request rates from bike-share trip data
