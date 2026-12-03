@@ -66,9 +66,9 @@ bike availability.
 does not mean that there was no demand. `run_analysis.R` replaces NA with the mean 
 of the station pair's observed hourly rates (or 0 if the station pair has no 
 observed hours).
-4. To simulate demand, `simulate_days` generates independent days of requests 
-from the hourly rates. Each of these days is simulated by  `simulate_arrivals`. 
-The same simulated days are used for every placement.
+4. To simulate demand, `run_analysis.R` repeats `simulate_arrivals` to generate 
+independent days of requests from the hourly rates. The same simulated days are used 
+for every placement.
 5. To create two placements of the same bike fleet, use two functions. The 
 `make_placement_even` function will allocate the same number of bikes to each station. 
 The `make_placement_demand` function will allocate more bikes at stations that have 
