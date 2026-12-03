@@ -96,8 +96,9 @@ sim_rates <- rates_filled %>%
   select(origin, destination, hour, rate = rate_filled)
 
 #small example: run one simulated day through functions
-#simulate one day of requests, taking in hourly rates and one day
-one_day <- simulate_days(sim_rates, 1)             #returns list with table of 
+#simulate one day of requests, taking in hourly rates
+one_day <- replicate(1, simulate_arrivals(sim_rates, "2022-03-01", "2022-03-02"),
+                     simplify = FALSE)             #returns list with table of 
                                                    #requests per day, with origin, 
                                                    #destination, arrival_time
 #run each placement through the one day
@@ -110,7 +111,8 @@ one_day_comparison
 
 #large example: run multiple simulated days
 #simulate the requests, taking in hourly rates and number of days
-days <- simulate_days(sim_rates, settings$n_days)  #returns list with table of 
+days <- replicate(settings$n_days,simulate_arrivals(sim_rates, "2022-03-01","2022-03-02"),
+                  simplify = FALSE)                #returns list with table of 
                                                    #requests per day, with origin, 
                                                    #destination, arrival_time
 #run each placement through each simulated day
