@@ -1,8 +1,3 @@
-# Local data and R session files
-/data/
-.Rhistory
-.RData
-.Rproj.user/
 .DS_Store
-
-git rm --cached ~/Documents/STAT 1560/Lab/12_13_lab/data/sample_bike.csv
+/data/
+.sample_bike.csv
