@@ -302,19 +302,19 @@ evaluate_placement <- function(placement, requests) {
 #' @param placements list of placements
 #' @param days list of independent days of requests
 #' @return tibble with columns day, placement, served, unserved, total
-compare_placements <- function(placements, sim_days) {
+compare_placements <- function(placements, days) {
   #create empty list with one slot for each combination of placement type and day
   results <- vector("list", length(placements) * length(days))
   #each slot begins at zero
   slot <- 0
   #loop over each day
-  for (day in seq_along(sim_days)) {
+  for (day in seq_along(days)) {
     #loop over the placements
     for (name in names(placements)) {
       #run one placement on one day
       #use evaluate_placement function to return served, unserved, total, and
       #final_inventory for each placement on one day
-      outcome <- evaluate_placement(placements[[name]], sim_days[[day]])
+      outcome <- evaluate_placement(placements[[name]], days[[day]])
       #move to next empty slot
       slot <- slot + 1
       #create a table for this day and placement combination
