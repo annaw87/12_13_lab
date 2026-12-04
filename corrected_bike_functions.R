@@ -194,11 +194,6 @@ simulate_arrivals <- function(rates, start_time, end_time) {
   arrange(arrivals, arrival_time)
 }
 
-#create independent days of requests
-days <- replicate(settings$n_days, 
-                  simulate_arrivals(sim_rates, "2022-03-01","2022-03-02"),
-                  simplify = FALSE)
-
 #PLACEMENT FUNCTIONS
 
 #' Even placement: same number of bikes at each station
