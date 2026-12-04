@@ -90,10 +90,16 @@ placement_table <- tibble(station = stations,
   arrange(desc(demand))
 
 #SIMULATE DAYS
+
 #make a copy of rates_filled that will be used for simulation
 sim_rates <- rates_filled %>%
   #rename rate_filled to rate
   select(origin, destination, hour, rate = rate_filled)
+
+#create independent days of requests
+days <- replicate(settings$n_days, 
+                  simulate_arrivals(sim_rates, "2022-03-01","2022-03-02"),
+                  simplify = FALSE)
 
 #small example: run one simulated day through functions
 #simulate one day of requests, taking in hourly rates
