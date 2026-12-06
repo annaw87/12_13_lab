@@ -11,7 +11,7 @@ settings <- list(
   #total bikes
   fleet_size = 200,
   #number of simulated days
-  n_days = 200,
+  n_days = 100,
   seed = 1560,
   conf_level = 0.95
 )
@@ -88,6 +88,11 @@ placement_table <- tibble(station = stations,
                           #column with number of bikes assigned to each station
                           demand = placements$demand[stations]) %>%
   arrange(desc(demand))
+
+#save the placement_table as a csv in the results folder
+write.csv(placement_table, 
+          "~/Documents/STAT 1560/Lab/12_13_lab/results/placements.csv", 
+          row.names = FALSE)
 
 #SIMULATE DAYS
 
