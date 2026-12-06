@@ -52,3 +52,19 @@ simulated day, using the same requests for the placements.
 are served per day, with a confidence interval of 95%. This function will also provide 
 information on the paired difference between the two placements. Note that the confidence 
 intervals describe simulation uncertainty for the fitted model.
+
+## Results
+Based on the simulation results, I recommend placements based on demand, rather than
+allocating the same number of bikes to each station. Comparing placements based on demand 
+and placements based on even allocations over 100 simulated days (the same for both), I 
+find that the mean number of served requests for demand-based placement is 939.41, compared
+to 921.79 for even placements. The mean number of unserved requests for demand-based
+placement is 152.55, compared to 170.17 for even placements. Overall, I find that 86.03% of
+requests are served by the demand-based placement, compared to 84.42% served by the even 
+placements.
+
+On average, I find that demand-based placement served about 17.62 more requests per day
+than the even placement (with a 95% CI from 15.0 to 20.3, which describes simulation
+uncertainty). The p-value of 1.89e-23 is extremely small, which provides strong evidence
+that the difference between demand-based and even placement is not zero. On 89% of the
+simulated days, I find that demand-based placement served more requests than even placement. 
