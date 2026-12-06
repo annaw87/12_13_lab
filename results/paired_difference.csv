@@ -1,0 +1,2 @@
+"comparison","mean_diff","ci_low","ci_high","p_value","proportion_days_demand_better"
+"demand - even",17.62,14.9613646767141,20.2786353232859,1.89292958950984e-23,0.89
