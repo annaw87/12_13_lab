@@ -365,7 +365,7 @@ summarize_comparison <- function(comparison, conf_level) {
   test <- t.test(demand_results$served, even_results$served, 
                  paired = TRUE, conf.level = conf_level)
   #create a table of the results
-  paired_difference <- tibble(comparison = "demand" - "even",
+  paired_difference <- tibble(comparison = "demand - even",
                               #average number of extra requests that demand placement serves
                               mean_diff = mean(demand_results$served-even_results$served),
                               #calculate confidence interval for the average difference
