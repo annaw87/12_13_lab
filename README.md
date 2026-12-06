@@ -5,7 +5,7 @@ station at the beginning of the day. Demand is determined by a non-homogeneous
 Poisson process, a counting process with a time-varying arrival rate. Counts in 
 disjoint time intervals are independent, and the number of arrivals in an interval 
 has a Poisson distribution. The expected number of arrivals depends on the rate 
-throughout the interval.Requests are modeled for each origin-destination pair, 
+throughout the interval. Requests are modeled for each origin-destination pair, 
 with the assumption that the rate is constant within each hour of the day and 
 that the pattern repeats each day. 
 
@@ -52,4 +52,3 @@ simulated day, using the same requests for the placements.
 are served per day, with a confidence interval of 95%. This function will also provide 
 information on the paired difference between the two placements. Note that the confidence 
 intervals describe simulation uncertainty for the fitted model.
->>>>>>> 953694925e3b3dcd93aa33e68cc35475f2bca88c
